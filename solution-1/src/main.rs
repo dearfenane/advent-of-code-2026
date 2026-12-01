@@ -90,9 +90,14 @@ async fn run() {
     let slice = staging_buffer.get_mapped_range(..).unwrap();
     let counts: &[u32] = bytemuck::cast_slice(&slice);
 
-    let mut ranked: Vec<(usize, u32)> = counts.iter().copied().enumerate().collect();
-    ranked.sort_by_key(|&(_, count)| std::cmp::Reverse(count));
+    let mut ranked: Vec<(usize, u32)> = counts.iter().copied().enumerate().filter(|&(_, count)| count > 0).collect();
+    ranked.sort_by_key(|&(_, count)| count);
 
-    let answer: u64 = ranked.iter().take(3).map(|&(id, _)| id as u64).product();
-    println!("Top 3: {:?} -> Answer: {}", &ranked[..3], answer);
+    ranked.sort_by_key(|&(_, count)| std::cmp::Reverse(count));
+    let part1: u64 = ranked.iter().take(3).map(|&(id, _)| id as u64).product();
+    println!("Part 1: {:?} -> {}", &ranked[..3], part1);
+
+    ranked.sort_by_key(|&(_, count)| count);
+    let part2: u64 = ranked.iter().take(3).map(|&(id, _)| id as u64).product();
+    println!("Part 2: {:?} -> {}", &ranked[..3], part2);
 }
